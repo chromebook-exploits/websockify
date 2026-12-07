@@ -1,11 +1,7 @@
-FROM rust:1.82-slim AS builder
+FROM node:20-slim
 
-RUN apt-get update && apt-get install -y pkg-config libssl-dev git && rm -rf /var/lib/apt/lists/*
-RUN cargo install --git https://github.com
+# Install the official MercuryWorkshop Wisp server
+RUN npm install -g @mercuryworkshop/wisp-js
 
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y ca-certificates libssl3 && rm -rf /var/lib/apt/lists/*
-COPY --from=builder /usr/local/cargo/bin/epoxy-server /usr/local/bin/epoxy-server
-
-# Render sets $PORT automatically; epoxy-server listens on 0.0.0.0:$PORT
-CMD ["sh", "-c", "epoxy-server --bind 0.0.0.0:${PORT:-10000}"]
+# Bind to 0.0.0.0 and Render's $PORT
+CMD ["sh", "-c", "wisp-js-server --host 0.0.0.0 --port ${PORT:-10000}"]
